@@ -205,7 +205,7 @@ try {
     process.env.ALIAJS_KEY_NAME = `${(new Date()).toISOString().slice(0, 10)}-${process.env.APP_NAME}-${uniqueString}-key.pem`
     setItem({ items: items.operations, name: 'ALIAJS_KEY_NAME', notes: process.env.ALIAJS_KEY_NAME })
     const keyPath = `${os.homedir()}/.ssh/${process.env.ALIAJS_KEY_NAME}`
-    child_process.execSync(`ssh-keygen -t ed25519 -f ${keyPath} -C "${process.env.ALIAJS_KEY_NAME}" -N ""`)
+    child_process.execSync(`ssh-keygen -t rsa -b 4096 -f ${keyPath} -C "${process.env.ALIAJS_KEY_NAME}" -N ""`)
 
     const publicKey = fs.readFileSync(`${keyPath}.pub`).toString('utf8')
     key = utils.deepFreeze({
