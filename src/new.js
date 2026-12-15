@@ -329,7 +329,7 @@ try {
           process.stdout.write(note)
         }
         value = await select({
-          message: `\n\nImport vaultwarden data (Bitwarden json), \nGitHub, add SSH key ${process.env.ALIAJS_KEY_NAME}.pub`,
+          message: `\n\nImport vaultwarden data (Bitwarden json), see vault login info above\nGit, add SSH key ${process.env.ALIAJS_KEY_NAME}.pub`,
           options: [
             { value: 'CONTINUE', label: 'Continue' },
           ],
