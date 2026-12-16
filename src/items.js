@@ -176,6 +176,11 @@ export function variables() {
       process.env[key] = item
     }
   }
+  const clouds = JSON.parse(process.env.ALIAJS_CLOUD_LIST)
+  for (const cloud of clouds) {
+    const name = `${cloud}_API_TOKEN`
+    process.env[name] = getItem({ items: items.operations, name }).notes
+  }
 }
 
 try {
