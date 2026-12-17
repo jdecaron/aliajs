@@ -305,11 +305,15 @@ async function execBuild({ build, exec, repository, service, staticBuilds }) {
   await exec({ command: `cd ${repository} && git checkout --force ${build.checkout}` })
   const buildIndex = (await exec({ command: `cd ${repository} && git rev-parse --verify HEAD` })).replace(/\s$/, '')
   if (fs.existsSync(`${staticBuilds}/${buildIndex}`) === false) {
+    // core
     await exec({ command: `cd ${repository} && npm --production=false install` })
-    await exec({ command: `cd ${repository} && npm run build:${service.tier}` })
-    fs.writeFileSync(`${repository}/dist/build.json`, JSON.stringify(build))
-    await exec({ command: `mv ${repository}/dist ${staticBuilds}/${buildIndex}` })
-    await exec({ command: `rm -rf ${repository}/node_modules ${repository}/package-lock.json` })
+    await exec({ command: `cd ${repository}/core && npm --production=false install` })
+    await exec({ command: `cd ${repository} && npm run build -w core` })
+    // frontend
+    await exec({ command: `cd ${repository}/frontend && npm --production=false install` })
+    await exec({ command: `cd ${repository} && npm run build:${service.tier} -w frontend` })
+    fs.writeFileSync(`${repository}/frontend/dist/build.json`, JSON.stringify(build))
+    await exec({ command: `mv ${repository}/frontend/dist/frontend/browser ${staticBuilds}/${buildIndex}` })
   } else {
     log.warn(`WARNING! ${staticBuilds}/${buildIndex} already exists, skipping this build (it can be OK)`)
   }
