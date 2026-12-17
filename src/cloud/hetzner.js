@@ -216,7 +216,7 @@ const createServer = async ({ name, server_type, image, location, keyName }) => 
 }
 
 export const deleteImagesByDescription = async (description) => {
-  const result = await ky(`https://api.hetzner.cloud/v1/images?type=snapshot&label_selector=description%3D${description}`, {
+  const result = await ky(`https://api.hetzner.cloud/v1/images?type=snapshot&label_selector=name%3D${description}`, {
     headers: { 'Authorization': `Bearer ${process.env.HETZNER_API_TOKEN}` }
   }).json()
 
