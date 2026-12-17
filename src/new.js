@@ -329,7 +329,7 @@ try {
           process.stdout.write(note)
         }
         value = await select({
-          message: `\n\nImport vaultwarden data (Bitwarden json), see vault login info above\nGit, add SSH key ${process.env.ALIAJS_KEY_NAME}.pub`,
+          message: `\nImport vaultwarden data (Bitwarden json) ${deployed[deployed.length - 1]} (login info above)\n\nGit, add SSH key ${process.env.ALIAJS_KEY_NAME}.pub https://dev.azure.com/Lienzo/_usersSettings/keys\n\nSet ~/.ssh/config:\nHost ssh.dev.azure.com\n  IdentityFile ~/.ssh/${process.env.ALIAJS_KEY_NAME}\n  IdentitiesOnly yes\n  IdentityAgent none\n`,
           options: [
             { value: 'CONTINUE', label: 'Continue' },
           ],
