@@ -54,10 +54,28 @@ export const instances = [
     "name": "lienzo-dev",
     "services": [
       {
+        "name": "lienzo-backend",
+        "tier": "dev",
+        "language": "typescript",
+        "type": "nodejs",
+        "remote_repository": "git@ssh.dev.azure.com:v3/Lienzo/Lienzo/lienzo",
+        "operations": {
+          "initial": [
+            { command: async ({ c }) => {
+              const dbURL =  c.items.getItem({ items: c.items.items.development, name: 'DB_URL' }).notes // TODO c.service.tier
+              const exportDBurl = `export DB_URL="${dbURL}";`
+              await c.ssh.new({ command: `sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"` })
+              await c.ssh.new({ command: `${exportDBurl} cd ${c.data.home}/${c.data.unique_service_name}/backend && npx prisma generate`, sauce: c.sauce })
+              await c.ssh.new({ command: `${exportDBurl} cd ${c.data.home}/${c.data.unique_service_name}/backend && npx prisma migrate deploy`, sauce: c.sauce })
+            }},
+          ],
+        }
+      },
+      {
         "name": "lienzo-frontend",
         "tier": "dev",
         "type": "nginx",
-        "remote_repository": "git@github.com:jdecaron/lienzo-frontend.git",
+        "remote_repository": "git@ssh.dev.azure.com:v3/Lienzo/Lienzo/lienzo",
         "domains": [
           `lienzo-frontend-dev.${process.env.ALIAJS_DEFAULT_TOP_LEVEL_DOMAIN}`,
         ],
@@ -71,36 +89,6 @@ export const instances = [
             "proxy_pass": `https://lienzo-backend-dev.${process.env.ALIAJS_DEFAULT_TOP_LEVEL_DOMAIN}/api/`,
           },
         ],
-        "operations": {
-          "pre-build": [
-            { command: async ({ c }) => {
-              await c.exec({ command: `cd ${c.data.initInstancesTemp} && git clone git@github.com:jdecaron/lienzo-core.git` })
-              await c.exec({ command: `cd ${c.data.initInstancesTemp}/lienzo-core && npm install --include=dev && npm run build` })
-              await c.exec({ command: `cp -r ${c.data.initInstancesTemp}/lienzo-core ${c.data.temp}/repository/core` })
-            }},
-          ],
-        }
-      },
-      {
-        "name": "lienzo-backend",
-        "tier": "dev",
-        "language": "typescript",
-        "type": "nodejs",
-        "remote_repository": "git@github.com:jdecaron/lienzo-backend.git",
-        "operations": {
-          "pre-build": [
-            { command: async ({ c }) => {
-              await c.exec({ command: `cp -r ${c.data.initInstancesTemp}/lienzo-core ${c.data.temp}/core` })
-            }},
-          ],
-          "initial": [
-            { command: async ({ c }) => {
-              await c.ssh.new({ command: `sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"` })
-              await c.ssh.new({ command: `cd ${c.data.home}/${c.data.unique_service_name} && npx prisma generate` })
-              await c.ssh.new({ command: `cd ${c.data.home}/${c.data.unique_service_name} && npx prisma migrate deploy` })
-            }},
-          ],
-        }
       },
     ]
   },
@@ -122,7 +110,7 @@ export const instances = [
           "restore": [
             { command: async ({ c }) => {
               const sauce =  c.items.getItem({ items: c.items.items.operations, name: c.data.aliajs_key_name }).notes
-              await c.ssh.new({ command: `echo '${sauce}' > ~/.ssh/${c.data.aliajs_key_name}` })
+              await c.ssh.new({ command: `echo '${sauce}' > ~/.ssh/${c.data.aliajs_key_name}`, sauce: [ sauce ] })
               await c.ssh.new({ command: `sudo chmod 400 ~/.ssh/${c.data.aliajs_key_name}` })
             }},
           ],

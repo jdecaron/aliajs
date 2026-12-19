@@ -287,9 +287,9 @@ function command({ data, service, type }) {
       run: '/usr/bin/node',
     },
     typescript: {
-      build: 'npm run build',
-      main: '/dist/main',
-      packages: 'npm --production=false install',
+      build: 'npm run build -w core && npm run build -w backend',
+      main: '/backend/dist/src/main',
+      packages: 'npm --production=false install && cd core && npm --production=false install',
       run: '/usr/bin/node',
     },
   }
@@ -311,7 +311,7 @@ async function execBuild({ build, exec, repository, service, staticBuilds }) {
     await exec({ command: `cd ${repository} && npm run build -w core` })
     // frontend
     await exec({ command: `cd ${repository}/frontend && npm --production=false install` })
-    await exec({ command: `cd ${repository} && npm run build:${service.tier} -w frontend` })
+    await exec({ command: `cd ${repository} && npm run build -w frontend` })
     fs.writeFileSync(`${repository}/frontend/dist/build.json`, JSON.stringify(build))
     await exec({ command: `mv ${repository}/frontend/dist/frontend/browser ${staticBuilds}/${buildIndex}` })
   } else {
