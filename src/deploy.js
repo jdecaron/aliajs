@@ -188,16 +188,13 @@ export async function nodejs({ address, checkout, domain, exec, home, initial, i
     log.warn(`WARNING! this service has no variable file for tier ${service.tier} (it can be OK)`)
   }
 
-  const env = dotenv.parse(fs.readFileSync(`${temp}/.env`))
   let target = 1
   if (service.name === 'aliajs') {
     target = 0
   }
   items.items.development = items.getItems({ variables: items.items.operations.variables[target] })
-  for (let name in env) {
-    if (env[name] === '') {
-      variables = `${variables}\nEnvironment=${name}=${items.getNotes({ items: items.items.development, name, systemdEscape: true })}`
-    }
+  for (const item of items.items.development) {
+    variables = `${variables}\nEnvironment=${item.name}=${items.getNotes({ items: items.items.development, name: item.name, systemdEscape: true })}`
   }
 
   const system = await eta.renderAsync('systemd/service', { main: command({ service, type: 'main' }), run: command({ service, type: 'run' }), service_name: service.name, tier: service.tier, unique_service_name, user, home, domain, port, variables })
